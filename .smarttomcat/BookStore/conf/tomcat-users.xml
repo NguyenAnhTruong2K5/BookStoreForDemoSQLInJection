@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<brokenDocument>
+    <user password="tomcat" roles="manager-script,admin" username="tomcat"/>
+    <user password="admin" roles="manager-script,admin" username="admin"/>
+</brokenDocument>
