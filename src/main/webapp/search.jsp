@@ -6,7 +6,7 @@
 <body>
     <h2>Search Our Library</h2>
 
-    <form action="search" method="POST">
+    <form action="search" method="GET">
         <input type="text" name="keyword" placeholder="Enter book title..." required>
         <button type="submit">Find</button>
     </form>

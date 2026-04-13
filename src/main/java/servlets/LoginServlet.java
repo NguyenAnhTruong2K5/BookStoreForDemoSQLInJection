@@ -11,10 +11,7 @@ import javax.servlet.http.HttpSession;
 import utils.DatabaseConnection;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.*;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
@@ -35,36 +32,29 @@ public class LoginServlet extends HttpServlet {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             try (Connection conn = DatabaseConnection.getConnection()) {
+                Statement stmt = conn.createStatement();
+                String sql = "SELECT * FROM users WHERE username = '"
+                        + username + "' AND password = '" + password + "'";
+                ResultSet rs = stmt.executeQuery(sql);
 
-                String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                    pstmt.setString(1, username);
-                    pstmt.setString(2, password); // In a real app, compare hashes instead!
+                System.out.println("SQL: " + sql);
 
-                    ResultSet rs = pstmt.executeQuery();
+                if (rs.next()) {
+                    User loggedInUser = new User();
+                    loggedInUser.setId(rs.getInt("id"));
+                    loggedInUser.setUsername(rs.getString("username"));
+                    loggedInUser.setEmail(rs.getString("email"));
 
-                    if (rs.next()) {
-                        // Success! Create a User object from the database row
-                        User loggedInUser = new User();
-                        loggedInUser.setId(rs.getInt("id"));
-                        loggedInUser.setUsername(rs.getString("username"));
-                        loggedInUser.setEmail(rs.getString("email"));
+                    HttpSession session = request.getSession();
+                    session.setAttribute("currentUser", loggedInUser);
+                    request.getRequestDispatcher("/index.jsp").forward(request, response);
+                } else {
 
-                        // Create a session and store the user object in it
-                        HttpSession session = request.getSession();
-                        session.setAttribute("currentUser", loggedInUser);
-
-                        // Redirect to the home page or search page
-                        response.sendRedirect("search");
-                    } else {
-                        // Invalid credentials
-                        response.sendRedirect("login?error=invalid_credentials");
-                    }
+                    response.sendRedirect("login?error=invalid_credentials");
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect("login?error=database_error");
         }
     }
 }

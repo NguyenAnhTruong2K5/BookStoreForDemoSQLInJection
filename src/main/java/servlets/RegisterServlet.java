@@ -10,6 +10,7 @@ import utils.DatabaseConnection;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.Statement;
 
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
@@ -28,33 +29,24 @@ public class RegisterServlet extends HttpServlet {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
-        // TODO: In a real app, hash the password here using BCrypt before saving!
-        // String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
-
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             try (Connection conn = DatabaseConnection.getConnection()) {
+                try (Statement stmt = conn.createStatement()) {
 
-                String sql = "INSERT INTO users (username, email, password) VALUES (?, ?, ?)";
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                    pstmt.setString(1, username);
-                    pstmt.setString(2, email);
-                    pstmt.setString(3, password); // Save the hashed password here
+                    String sql = "INSERT INTO users (username, email, password) VALUES ('"
+                            + username + "', '"
+                            + email + "', '"
+                            + password + "')";
 
-                    int rowsAffected = pstmt.executeUpdate();
-
-                    if (rowsAffected > 0) {
-                        // Registration successful, send them to the login page
-                        response.sendRedirect("login?success=registered");
-                    } else {
-                        // Something went wrong, send them back to the form with an error
-                        response.sendRedirect("register?error=failed");
+                    int rowAffected = stmt.executeUpdate(sql);
+                    if (rowAffected > 0) {
+                        response.sendRedirect("login");
                     }
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect("register?error=database_error");
         }
     }
 }
