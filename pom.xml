@@ -11,7 +11,10 @@
     <properties>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
+
+        <sonar.organization>nguyenanhtruong2k5</sonar.organization>
     </properties>
+
 
     <dependencies>
         <dependency>
